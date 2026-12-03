@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b16">
+  <link rel="manifest" href="manifest.json">
+  <title>Mera Kharcha</title>
+  <style>
+    :root {
+      --bg: #070b16; --card: #131b30; --card2: #1b2646; --text: #f1f5f9;
+      --muted: #8b9bb8; --accent: #6366f1; --accentD: #3730a3; --green: #22c55e;
+      --red: #ef4444; --yellow: #f59e0b; --border: #2a3760;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text);
+      background: radial-gradient(circle at 15% 0%, #1e1b4b 0%, transparent 45%),
+                  radial-gradient(circle at 90% 25%, #2e1065 0%, transparent 40%), var(--bg);
+      background-attachment: fixed; padding-bottom: 120px; overflow-x: hidden;
+    }
+
+    /* Floating 3D orbs in background */
+    .orb { position: fixed; border-radius: 50%; filter: blur(2px); opacity: .5; z-index: 0; pointer-events: none;
+      background: radial-gradient(circle at 30% 30%, #a5b4fc, #6366f1 45%, #1e1b4b); animation: float 9s ease-in-out infinite; }
+    .orb.o1 { width: 90px; height: 90px; left: -30px; top: 28%; }
+    .orb.o2 { width: 60px; height: 60px; right: -15px; top: 55%; animation-delay: -3s; background: radial-gradient(circle at 30% 30%, #f0abfc, #c026d3 45%, #3b0764); }
+    .orb.o3 { width: 40px; height: 40px; left: 70%; top: 12%; animation-delay: -6s; }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-26px) rotate(20deg); } }
+
+    .wrap { max-width: 520px; margin: auto; padding: 16px; position: relative; z-index: 1; }
+
+    /* Top */
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .top h1 { font-size: 20px; margin: 0; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+    .top small { color: var(--muted); }
+    .topbtns { display: flex; gap: 12px; }
+
+    /* 3D card base */
+    .card, .stat, .item {
+      background: linear-gradient(145deg, #1c2648, #10172b);
+      border: 1px solid var(--border);
+      border-bottom: 4px solid #0a0f1f;
+      border-radius: 20px;
+      box-shadow: 0 14px 28px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .card { padding: 16px; }
+    .tilt { transition: transform .15s ease-out; will-change: transform; }
+
+    /* 3D buttons */
+    .btn3d {
+      border: none; color: #fff; font-weight: 700; cursor: pointer; border-radius: 14px;
+      background: linear-gradient(180deg, #7c7ff7, var(--accent));
+      box-shadow: 0 6px 0 var(--accentD), 0 12px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35);
+      transition: transform .08s, box-shadow .08s;
+    }
+    .btn3d:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--accentD), 0 4px 8px rgba(0,0,0,.4); }
+    .btn3d.gray { background: linear-gradient(180deg, #2f3f70, #1f2b4d); box-shadow: 0 6px 0 #0f1730, 0 12px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.15); }
+    .btn3d.gray:active { box-shadow: 0 1px 0 #0f1730; }
+    .btn3d.green { background: linear-gradient(180deg, #4ade80, #16a34a); box-shadow: 0 6px 0 #14532d, 0 12px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+    .btn3d.green:active { box-shadow: 0 1px 0 #14532d; }
+    .btn3d.red { background: linear-gradient(180deg, #f87171, #dc2626); box-shadow: 0 6px 0 #7f1d1d, 0 12px 20px rgba(0,0,0,.45); }
+    .btn3d.red:active { box-shadow: 0 1px 0 #7f1d1d; }
+    .iconbtn { width: 46px; height: 46px; font-size: 20px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #c026d3);
+      border-radius: 26px; padding: 22px; position: relative; overflow: hidden;
+      border-bottom: 6px solid #2e1065;
+      box-shadow: 0 22px 40px rgba(99,102,241,.4), 0 6px 0 #1e1b4b, inset 0 2px 0 rgba(255,255,255,.35);
+    }
+    .hero::before { content: ''; position: absolute; width: 220px; height: 220px; top: -90px; right: -70px; border-radius: 50%; background: rgba(255,255,255,.12); }
+    .hero::after  { content: ''; position: absolute; width: 140px; height: 140px; bottom: -60px; left: -40px; border-radius: 50%; background: rgba(255,255,255,.08); }
+    .hero > * { position: relative; z-index: 1; }
+    .hero .lbl { opacity: .9; font-size: 14px; }
+    .hero .amt { font-size: 42px; font-weight: 800; margin: 4px 0 12px; letter-spacing: -1px; text-shadow: 0 6px 14px rgba(0,0,0,.35); }
+    .hero .bar { height: 12px; background: rgba(0,0,0,.28); border-radius: 99px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+    .hero .bar div { height: 100%; width: 0; background: linear-gradient(90deg, #fff, #e9d5ff); border-radius: 99px; transition: width .7s ease; box-shadow: 0 0 10px rgba(255,255,255,.7); }
+    .hero .pct { font-size: 12px; opacity: .9; margin-top: 8px; }
+    .hero .sub { display: flex; justify-content: space-between; margin-top: 14px; font-size: 14px; }
+    .hero .sub b { display: block; font-size: 18px; margin-top: 2px; }
+
+    /* Spinning 3D coin */
+    .hero .coinWrap { position: absolute; right: 22px; top: 20px; width: 58px; height: 58px; perspective: 300px; }
+    .coin { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: spin 5s linear infinite; }
+    .coin i { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center;
+      font-style: normal; font-weight: 800; font-size: 28px; color: #7c2d12;
+      background: radial-gradient(circle at 30% 25%, #fff3b0, #fbbf24 50%, #b45309);
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.3), 0 8px 16px rgba(0,0,0,.4); }
+    .coin i:last-child { transform: rotateY(180deg); }
+    @keyframes spin { to { transform: rotateY(360deg); } }
+
+    /* Setup box */
+    .setup { margin-top: 18px; border: 1px solid #f59e0b66; background: linear-gradient(145deg, #3a2a0a, #1c1405); }
+    .setup h4 { margin: 0 0 4px; color: #fbbf24; }
+    .setup p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+    .setup input { width: 100%; padding: 14px; font-size: 17px; border-radius: 12px; border: 1px solid var(--border); background: #0c1226; color: var(--text); margin-bottom: 14px; box-shadow: inset 0 3px 6px rgba(0,0,0,.5); }
+    .setup .btn3d { width: 100%; padding: 14px; font-size: 16px; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 4px; }
+    .stat { padding: 12px; border-radius: 16px; }
+    .stat .l { color: var(--muted); font-size: 12px; }
+    .stat .v { font-size: 17px; font-weight: 700; margin-top: 4px; }
+
+    h3 { font-size: 16px; margin: 26px 0 12px; }
+
+    /* 3D bar chart */
+    .chart3d { display: flex; align-items: flex-end; justify-content: space-around; height: 170px; padding: 24px 6px 0; border-bottom: 2px solid #2a3760; position: relative; }
+    .bcol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; width: 14.28%; }
+    .bval { font-size: 10px; color: var(--muted); margin-bottom: 14px; white-space: nowrap; }
+    .cub { position: relative; width: 22px; margin-right: 8px; transition: height .6s ease; border-radius: 2px 2px 0 0;
+      background: linear-gradient(90deg, var(--c), var(--c)); }
+    .cub::before { content: ''; position: absolute; left: 0; bottom: 100%; width: 100%; height: 8px; background: var(--c); filter: brightness(1.45); transform-origin: bottom left; transform: skewX(-45deg); }
+    .cub::after  { content: ''; position: absolute; left: 100%; top: 0; width: 8px; height: 100%; background: var(--c); filter: brightness(.6); transform-origin: top left; transform: skewY(-45deg); }
+    .bday { font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .bday.today { color: #fff; font-weight: 700; }
+
+    /* Donut 3D */
+    .donutWrap { display: flex; align-items: center; gap: 16px; }
+    .donut { width: 130px; height: 130px; border-radius: 50%; position: relative; flex-shrink: 0; background: var(--card2);
+      box-shadow: 0 12px 0 rgba(0,0,0,.35), 0 20px 24px rgba(0,0,0,.5); transform: rotateX(20deg); }
+    .donut::after { content: ''; position: absolute; inset: 24px; background: linear-gradient(145deg, #1c2648, #10172b); border-radius: 50%; box-shadow: inset 0 4px 8px rgba(0,0,0,.6); }
+    .donutC { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; font-size: 11px; color: var(--muted); }
+    .donutC b { color: var(--text); font-size: 14px; }
+    .legend { flex: 1; font-size: 13px; min-width: 0; }
+    .legend > div { display: flex; align-items: center; justify-content: space-between; margin: 7px 0; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; box-shadow: 0 0 8px currentColor; }
+
+    /* Filters */
+    input.search { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--border); background: #0c1226; color: var(--text); font-size: 15px; margin-bottom: 12px; box-shadow: inset 0 3px 6px rgba(0,0,0,.5); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { background: linear-gradient(180deg, #243158, #19223f); border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: 99px; font-size: 13px; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 0 #0a0f1f; }
+    .chip.on { background: linear-gradient(180deg, #7c7ff7, var(--accent)); color: #fff; border-color: var(--accent); box-shadow: 0 3px 0 var(--accentD); }
+
+    /* List */
+    .day { color: var(--muted); font-size: 13px; margin: 18px 0 8px; }
+    .item { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 10px; animation: pop .3s ease; transition: transform .15s; }
+    .item:hover { transform: translateY(-3px) scale(1.01); }
+    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+    .ico { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 23px; flex-shrink: 0; box-shadow: 0 4px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+    .info { flex: 1; min-width: 0; }
+    .info .r { font-weight: 600; word-break: break-word; }
+    .info small { color: var(--muted); }
+    .a { color: #f87171; font-weight: 700; white-space: nowrap; }
+    .x { background: none; border: none; color: var(--muted); font-size: 18px; padding: 4px 6px; cursor: pointer; }
+    .empty { text-align: center; color: var(--muted); padding: 28px 10px; }
+
+    /* FAB */
+    .fab { position: fixed; right: 20px; bottom: 24px; width: 66px; height: 66px; border-radius: 50%; font-size: 34px; z-index: 10;
+      background: radial-gradient(circle at 30% 25%, #a5a8ff, var(--accent) 55%, #4338ca);
+      box-shadow: 0 7px 0 var(--accentD), 0 16px 26px rgba(99,102,241,.55), inset 0 2px 0 rgba(255,255,255,.4); }
+    .fab:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--accentD), 0 4px 10px rgba(99,102,241,.5); }
+
+    /* Sheet */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: .25s; z-index: 20; }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+    .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 520px; margin: auto; background: linear-gradient(160deg, #1b2547, #0f1630); border-radius: 28px 28px 0 0; padding: 22px 20px 28px; transform: translateY(105%); transition: transform .3s ease; z-index: 30; border: 1px solid var(--border); box-shadow: 0 -16px 40px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.08); max-height: 92vh; overflow-y: auto; }
+    .sheet.show { transform: none; }
+    .sheet h2 { margin: 0 0 14px; font-size: 18px; }
+    .sheet .hint { color: var(--muted); font-size: 13px; margin: -6px 0 16px; line-height: 1.5; }
+    .sheet input { width: 100%; font-size: 17px; padding: 14px; margin-bottom: 12px; border-radius: 14px; border: 1px solid var(--border); background: #0c1226; color: var(--text); box-shadow: inset 0 3px 6px rgba(0,0,0,.5); }
+    .sheet .btn3d { width: 100%; padding: 15px; font-size: 16px; margin-top: 6px; }
+    .sheet .btn3d + .btn3d { margin-top: 16px; }
+    .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .cat { background: linear-gradient(180deg, #243158, #19223f); border: 2px solid transparent; border-radius: 14px; padding: 10px 4px; text-align: center; font-size: 13px; color: var(--text); cursor: pointer; box-shadow: 0 4px 0 #0a0f1f; }
+    .cat.on { border-color: var(--accent); background: linear-gradient(180deg, #3a3f8f, #2a2f6e); }
+    .cat span { display: block; font-size: 22px; }
+
+    .toast { position: fixed; left: 50%; bottom: 112px; transform: translate(-50%, 20px); background: #1e293b; border: 1px solid var(--border); padding: 10px 18px; border-radius: 99px; font-size: 14px; opacity: 0; transition: .3s; z-index: 50; pointer-events: none; box-shadow: 0 10px 24px rgba(0,0,0,.5); text-align: center; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1 id="greet">Namaste 👋</h1>
+      <small id="today"></small>
+    </div>
+    <div class="topbtns">
+      <button class="btn3d green iconbtn" onclick="openSheet('exportSheet')" title="Excel / CSV Download">📥</button>
+      <button class="btn3d gray iconbtn" onclick="openSheet('saveSheet')" title="Savings">🏦</button>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero tilt" id="hero">
+    <div class="coinWrap"><div class="coin"><i>₹</i><i>₹</i></div></div>
+    <div class="lbl">Bacha hua paisa</div>
+    <div class="amt" id="remaining">₹0</div>
+    <div class="bar"><div id="bar"></div></div>
+    <div class="pct" id="pct"></div>
+    <div class="sub">
+      <div>Total Savings<b id="savings">₹0</b></div>
+      <div style="text-align:right">Total Kharcha<b id="spent">₹0</b></div>
+    </div>
+  </div>
+
+  <!-- Setup (sirf jab savings 0 ho) -->
+  <div class="card setup" id="setup" style="display:none">
+    <h4>👉 Pehle apni Total Savings daalo</h4>
+    <p>Jitna paisa tumhare paas hai wo yahan likho. Uske baad har kharcha isme se kat'ta jayega.</p>
+    <input id="firstSave" type="number" inputmode="decimal" placeholder="₹ Total Savings">
+    <button class="btn3d" onclick="firstSavings()">Savings Set Karo</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat tilt"><div class="l">Aaj</div><div class="v" id="sToday">₹0</div></div>
+    <div class="stat tilt"><div class="l">Is Mahine</div><div class="v" id="sMonth">₹0</div></div>
+    <div class="stat tilt"><div class="l">Entries</div><div class="v" id="sCount">0</div></div>
+  </div>
+
+  <!-- 3D bar chart -->
+  <h3>📈 Pichle 7 din</h3>
+  <div class="card tilt"><div class="chart3d" id="chart"></div></div>
+
+  <!-- Donut -->
+  <h3>📊 Kahan kharcha hua</h3>
+  <div class="card tilt">
+    <div class="donutWrap">
+      <div class="donut" id="donut"><div class="donutC"><span>Total</span><b id="dTotal">₹0</b></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <h3>🧾 History</h3>
+  <input class="search" id="search" placeholder="🔍 Remark se dhundho..." oninput="setQ(this.value)">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+
+</div>
+
+<button class="btn3d fab" onclick="openSheet('expSheet')">+</button>
+<div class="overlay" id="overlay" onclick="closeSheets()"></div>
+
+<!-- Expense sheet -->
+<div class="sheet" id="expSheet">
+  <h2>➕ Naya Kharcha</h2>
+  <input id="amount" type="number" inputmode="decimal" placeholder="₹ Amount">
+  <input id="remark" placeholder="Kis cheez ke liye? (remark)">
+  <div class="cats" id="catPick"></div>
+  <button class="btn3d" onclick="addExpense()">Kharcha Add Karo</button>
+</div>
+
+<!-- Savings sheet -->
+<div class="sheet" id="saveSheet">
+  <h2>🏦 Savings</h2>
+  <input id="saveAmt" type="number" inputmode="decimal" placeholder="₹ Amount">
+  <button class="btn3d" onclick="addSavings()">+ Savings Jodo</button>
+  <button class="btn3d gray" onclick="setSavings()">Total Savings Set Karo</button>
+  <button class="btn3d red" onclick="resetAll()">Sab Data Reset Karo</button>
+</div>
+
+<!-- Export sheet -->
+<div class="sheet" id="exportSheet">
+  <h2>📥 Excel (CSV) Download</h2>
+  <p class="hint">Ye file seedha Excel ya Google Sheets me khulti hai. Isme tareekh, samay, category, remark aur amount hote hain, neeche total bhi.</p>
+  <button class="btn3d green" onclick="downloadCSV('all')">Poora data download karo</button>
+  <button class="btn3d gray" onclick="downloadCSV('month')">Sirf is mahine ka</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const CATS = {
+    'Khana':    { e: '🍔', c: '#f59e0b' },
+    'Travel':   { e: '🚗', c: '#3b82f6' },
+    'Shopping': { e: '🛍️', c: '#ec4899' },
+    'Bill':     { e: '🧾', c: '#ef4444' },
+    'Recharge': { e: '📱', c: '#14b8a6' },
+    'Other':    { e: '📦', c: '#a78bfa' }
+  };
+
+  let data = JSON.parse(localStorage.getItem('kharchaData') || '{"savings":0,"expenses":[]}');
+  let filter = 'All', q = '', pickedCat = 'Khana';
+
+  const $ = id => document.getElementById(id);
+  const rs = n => '₹' + Number(n).toLocaleString('en-IN');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const save = () => localStorage.setItem('kharchaData', JSON.stringify(data));
+  const catOf = c => CATS[c] || CATS['Other'];
+  const pad = n => String(n).padStart(2, '0');
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function openSheet(id) {
+    closeSheets();
+    $(id).classList.add('show'); $('overlay').classList.add('show');
+    if (id === 'expSheet') setTimeout(() => $('amount').focus(), 300);
+  }
+  function closeSheets() {
+    document.querySelectorAll('.sheet').forEach(s => s.classList.remove('show'));
+    $('overlay').classList.remove('show');
+  }
+
+  function renderCatPick() {
+    $('catPick').innerHTML = Object.entries(CATS).map(([n, v]) =>
+      `<div class="cat ${n === pickedCat ? 'on' : ''}" onclick="pickCat('${n}')"><span>${v.e}</span>${n}</div>`).join('');
+  }
+  function pickCat(n) { pickedCat = n; renderCatPick(); }
+
+  function firstSavings() {
+    const a = parseFloat($('firstSave').value);
+    if (!a || a <= 0) return toast('Sahi amount daalo');
+    data.savings = a; $('firstSave').value = '';
+    save(); render(); toast('Savings set ho gayi ✅');
+  }
+  function addSavings() {
+    const a = parseFloat($('saveAmt').value);
+    if (!a || a <= 0) return toast('Sahi amount daalo');
+    data.savings += a; $('saveAmt').value = '';
+    save(); render(); closeSheets(); toast('Savings jud gayi ✅');
+  }
+  function setSavings() {
+    const a = parseFloat($('saveAmt').value);
+    if (isNaN(a) || a < 0) return toast('Sahi amount daalo');
+    data.savings = a; $('saveAmt').value = '';
+    save(); render(); closeSheets(); toast('Savings set ho gayi ✅');
+  }
+
+  function addExpense() {
+    const amount = parseFloat($('amount').value);
+    const remark = $('remark').value.trim();
+    if (!amount || amount <= 0) return toast('Amount daalo');
+    if (!remark) return toast('Remark likho (kis cheez ke liye)');
+    const spent = data.expenses.reduce((s, e) => s + e.amount, 0);
+    if (spent + amount > data.savings && !confirm('Ye kharcha bache hue paise se zyada hai. Phir bhi add karna hai?')) return;
+    data.expenses.unshift({ id: Date.now(), amount, remark, category: pickedCat });
+    $('amount').value = ''; $('remark').value = '';
+    save(); render(); closeSheets(); toast('Kharcha add ho gaya ✅');
+  }
+
+  function removeExpense(id) {
+    if (!confirm('Ye kharcha hata dun? Paisa wapas bache hue me jud jayega.')) return;
+    data.expenses = data.expenses.filter(e => e.id !== id);
+    save(); render(); toast('Hata diya');
+  }
+
+  function resetAll() {
+    if (!confirm('Pura data delete ho jayega. Pakka?')) return;
+    data = { savings: 0, expenses: [] };
+    save(); render(); closeSheets();
+  }
+
+  /* ---------- CSV / Excel download ---------- */
+  function downloadCSV(scope) {
+    const now = new Date();
+    let rows = data.expenses.slice().reverse(); // purana pehle
+    if (scope === 'month') {
+      rows = rows.filter(e => { const d = new Date(e.id); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+    }
+    if (!rows.length) return toast('Download ke liye koi kharcha nahi hai');
+
+    // text cell: quotes escape + Excel formula injection se bachav
+    const cell = v => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+
+    const lines = [['Tareekh', 'Samay', 'Category', 'Remark', 'Amount (Rs)'].map(cell).join(',')];
+    let total = 0;
+    rows.forEach(e => {
+      const d = new Date(e.id);
+      total += e.amount;
+      lines.push([
+        cell(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`),
+        cell(`${pad(d.getHours())}:${pad(d.getMinutes())}`),
+        cell(e.category),
+        cell(e.remark),
+        e.amount
+      ].join(','));
+    });
+
+    const allSpent = data.expenses.reduce((s, e) => s + e.amount, 0);
+    lines.push('');
+    lines.push(`,,,${cell(scope === 'month' ? 'Is mahine ka Total Kharcha' : 'Total Kharcha')},${total}`);
+    lines.push(`,,,${cell('Total Savings')},${data.savings}`);
+    lines.push(`,,,${cell('Bacha hua paisa')},${data.savings - allSpent}`);
+
+    // \ufeff (BOM) se Excel me Hindi/₹ sahi dikhta hai
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kharcha-${scope}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    closeSheets(); toast('CSV download ho rahi hai 📥');
+  }
+
+  function setFilter(f) { filter = f; render(); }
+  function setQ(v) { q = v.toLowerCase(); renderList(); }
+
+  function dayLabel(ts) {
+    const d = new Date(ts), now = new Date();
+    const y = new Date(); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === now.toDateString()) return 'Aaj';
+    if (d.toDateString() === y.toDateString()) return 'Kal';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function renderList() {
+    const items = data.expenses.filter(e =>
+      (filter === 'All' || e.category === filter) && e.remark.toLowerCase().includes(q));
+    if (!items.length) {
+      $('list').innerHTML = '<div class="empty">Koi kharcha nahi mila<br>Neeche + dabake add karo</div>';
+      return;
+    }
+    let html = '', last = '';
+    items.forEach(e => {
+      const lb = dayLabel(e.id);
+      if (lb !== last) { html += `<div class="day">${lb}</div>`; last = lb; }
+      const c = catOf(e.category);
+      const time = new Date(e.id).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      html += `
+        <div class="item">
+          <div class="ico" style="background:linear-gradient(145deg,${c.c},${c.c}99)">${c.e}</div>
+          <div class="info"><div class="r">${esc(e.remark)}</div><small>${esc(e.category)} • ${time}</small></div>
+          <div class="a">-${rs(e.amount)}</div>
+          <button class="x" onclick="removeExpense(${e.id})">✕</button>
+        </div>`;
+    });
+    $('list').innerHTML = html;
+  }
+
+  function renderChart() {
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const total = data.expenses.filter(e => new Date(e.id).toDateString() === d.toDateString()).reduce((s, e) => s + e.amount, 0);
+      days.push({ label: d.toLocaleDateString('en-IN', { weekday: 'short' }), total, today: i === 0 });
+    }
+    const max = Math.max(...days.map(d => d.total), 1);
+    const short = v => v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '') + 'k' : v;
+    $('chart').innerHTML = days.map(d => {
+      const h = d.total > 0 ? Math.max(8, d.total / max * 100) : 4;
+      return `<div class="bcol">
+        <div class="bval">${d.total ? '₹' + short(d.total) : ''}</div>
+        <div class="cub" style="height:${h}px;--c:${d.today ? '#c026d3' : '#6366f1'}"></div>
+        <div class="bday ${d.today ? 'today' : ''}">${d.label}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function render() {
+    const ex = data.expenses;
+    const spent = ex.reduce((s, e) => s + e.amount, 0);
+    const left = data.savings - spent;
+    const pct = data.savings > 0 ? Math.min(100, spent / data.savings * 100) : (spent > 0 ? 100 : 0);
+
+    const h = new Date().getHours();
+    $('greet').textContent = (h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening') + ' 👋';
+    $('today').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    $('setup').style.display = data.savings <= 0 ? 'block' : 'none';
+
+    $('remaining').textContent = rs(left);
+    $('savings').textContent = rs(data.savings);
+    $('spent').textContent = rs(spent);
+    $('bar').style.width = pct + '%';
+    $('pct').textContent = data.savings <= 0 ? 'Pehle savings set karo' :
+      left < 0 ? '⚠️ Savings se ' + rs(-left) + ' zyada kharch ho gaya' : pct.toFixed(0) + '% savings use ho chuki hai';
+
+    const now = new Date();
+    const today = ex.filter(e => new Date(e.id).toDateString() === now.toDateString()).reduce((s, e) => s + e.amount, 0);
+    const month = ex.filter(e => { const d = new Date(e.id); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).reduce((s, e) => s + e.amount, 0);
+    $('sToday').textContent = rs(today);
+    $('sMonth').textContent = rs(month);
+    $('sCount').textContent = ex.length;
+
+    const by = {};
+    ex.forEach(e => by[e.category] = (by[e.category] || 0) + e.amount);
+    const cats = Object.entries(by).sort((a, b) => b[1] - a[1]);
+    $('dTotal').textContent = rs(spent);
+    if (cats.length) {
+      let acc = 0;
+      const stops = cats.map(([n, v]) => {
+        const s = acc / spent * 100; acc += v; const e = acc / spent * 100;
+        return `${catOf(n).c} ${s}% ${e}%`;
+      });
+      $('donut').style.background = `conic-gradient(${stops.join(',')})`;
+      $('legend').innerHTML = cats.map(([n, v]) =>
+        `<div><span><span class="dot" style="background:${catOf(n).c};color:${catOf(n).c}"></span>${catOf(n).e} ${esc(n)}</span><b>${rs(v)}</b></div>`).join('');
+    } else {
+      $('donut').style.background = 'var(--card2)';
+      $('legend').innerHTML = '<div style="color:var(--muted)">Abhi koi kharcha nahi</div>';
+    }
+
+    $('chips').innerHTML = ['All', ...Object.keys(CATS)].map(n =>
+      `<div class="chip ${n === filter ? 'on' : ''}" onclick="setFilter('${n}')">${n === 'All' ? 'Sab' : catOf(n).e + ' ' + n}</div>`).join('');
+
+    renderChart();
+    renderList();
+  }
+
+  /* ---------- 3D tilt (mouse + touch) ---------- */
+  document.querySelectorAll('.tilt').forEach(el => {
+    const strength = el.id === 'hero' ? 12 : 7;
+    const move = (x, y) => {
+      const r = el.getBoundingClientRect();
+      const px = (x - r.left) / r.width - 0.5, py = (y - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(800px) rotateY(${px * strength}deg) rotateX(${-py * strength}deg) scale(1.02)`;
+    };
+    el.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+    el.addEventListener('touchmove', e => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    ['mouseleave', 'touchend'].forEach(ev => el.addEventListener(ev, () => el.style.transform = ''));
+  });
+
+  renderCatPick();
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
